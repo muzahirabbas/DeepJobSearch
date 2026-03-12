@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="DeepJobSearch - An job search aggregator using Google Dorks to find the best remote and local tech jobs across multiple portals.">
+    <title>DeepJobSearch | Advanced Job Finder</title>
+    <!-- Modern, premium typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #0f172a;
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --secondary: #ec4899;
+            --glass-bg: rgba(30, 41, 59, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --input-bg: rgba(15, 23, 42, 0.6);
+            --danger: #ef4444;
+            --success: #10b981;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+            position: relative;
+            padding: 40px 20px;
+        }
+
+        /* Animated Background Blobs */
+        .blob {
+            position: absolute;
+            filter: blur(80px);
+            z-index: -1;
+            opacity: 0.6;
+            animation: float 10s infinite alternate cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .blob-1 {
+            width: 400px;
+            height: 400px;
+            background: var(--primary);
+            top: -100px;
+            left: -100px;
+            border-radius: 50%;
+        }
+
+        .blob-2 {
+            width: 500px;
+            height: 500px;
+            background: var(--secondary);
+            bottom: -150px;
+            right: -100px;
+            border-radius: 50%;
+            animation-delay: -5s;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translate(0, 0) scale(1);
+            }
+
+            100% {
+                transform: translate(50px, 50px) scale(1.1);
+            }
+        }
+
+        /* Glassmorphism Container */
+        .container {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 40px;
+            width: 100%;
+            max-width: 650px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            transform: translateY(0);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .container:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 30px 60px -15px rgba(0, 0, 0, 0.6);
+        }
+
+        /* Typography */
+        h1 {
+            text-align: center;
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #a8c0ff 0%, #3f2b96 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.5px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: var(--text-muted);
+            margin-bottom: 30px;
+            font-size: 1rem;
+            font-weight: 300;
+        }
+
+        /* Form Layout */
+        .form-group {
+            margin-bottom: 24px;
+            position: relative;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: var(--text-main);
+            transition: color 0.3s;
+        }
+
+        .form-group:focus-within>label {
+            color: var(--primary);
+        }
+
+        /* Inputs & Selects */
+        input[type="text"],
+        select {
+            width: 100%;
+            padding: 14px 16px;
+            background: var(--input-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            color: var(--text-main);
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            outline: none;
+            appearance: none;
+        }
+
+        input[type="text"]:focus,
+        select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.15);
+        }
+
+        input[type="text"]::placeholder {
+            color: #64748b;
+        }
+
+        select {
+            cursor: pointer;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2394a3b8'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 16px center;
+            background-size: 20px;
+        }
+
+        select option {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+        }
+
+        /* Custom Dropdown (Multi-Select) */
+        .dropdown {
+            position: relative;
+        }
+
+        .dropdown-btn {
+            width: 100%;
+            padding: 14px 16px;
+            background: var(--input-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            color: var(--text-main);
+            font-size: 1rem;
+            text-align: left;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+
+        .dropdown-btn:hover {
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+
+        .dropdown-btn:focus {
+            outline: none;
+        }
+
+        .dropdown-open .dropdown-btn {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.15);
+        }
+
+        .dropdown-btn::after {
+            content: '';
+            width: 20px;
+            height: 20px;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2394a3b8'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: center;
+            transition: transform 0.3s ease;
+        }
+
+        .dropdown-open .dropdown-btn::after {
+            transform: rotate(180deg);
+        }
+
+        .dropdown-content {
+            position: absolute;
+            top: calc(100% + 8px);
+            left: 0;
+            width: 100%;
+            background: rgba(30, 41, 59, 0.95);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            z-index: 50;
+            max-height: 0;
+            overflow: hidden;
+            opacity: 0;
+            transition: max-height 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
+        }
+
+        .dropdown-open .dropdown-content {
+            max-height: 300px;
+            opacity: 1;
+            padding: 8px 0;
+            overflow-y: auto;
+        }
+
+        /* Custom Scrollbar for Dropdowns */
+        .dropdown-content::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .dropdown-content::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .dropdown-content::-webkit-scrollbar-thumb {
+            background: var(--glass-border);
+            border-radius: 10px;
+        }
+
+        .dropdown-content::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        /* Custom Checkboxes */
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+            padding: 10px 16px;
+            margin: 0;
+            cursor: pointer;
+            transition: background 0.2s ease;
+            font-weight: 400;
+        }
+
+        .checkbox-label:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .checkbox-label input[type="checkbox"] {
+            appearance: none;
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            border: 2px solid var(--text-muted);
+            border-radius: 4px;
+            margin-right: 12px;
+            display: grid;
+            place-content: center;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .checkbox-label input[type="checkbox"]::before {
+            content: "";
+            width: 10px;
+            height: 10px;
+            transform: scale(0);
+            transition: 120ms transform ease-in-out;
+            box-shadow: inset 1em 1em var(--bg-dark);
+            transform-origin: center;
+            clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+        }
+
+        .checkbox-label input[type="checkbox"]:checked {
+            background-color: var(--primary);
+            border-color: var(--primary);
+        }
+
+        .checkbox-label input[type="checkbox"]:checked::before {
+            transform: scale(1);
+        }
+
+        /* Dynamic Tags */
+        .tags-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .tag {
+            background: rgba(99, 102, 241, 0.15);
+            color: #e0e7ff;
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            animation: fadeIn 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-5px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .tag-close {
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            transition: all 0.2s;
+            font-size: 0.8rem;
+            line-height: 1;
+        }
+
+        .tag-close:hover {
+            background: var(--danger);
+            color: white;
+        }
+
+        /* Primary Button */
+        .submit-btn {
+            width: 100%;
+            padding: 16px;
+            margin-top: 10px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: white;
+            background: linear-gradient(135deg, var(--primary), var(--primary-hover));
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .submit-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: all 0.5s ease;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(99, 102, 241, 0.6);
+        }
+
+        .submit-btn:hover::before {
+            left: 100%;
+        }
+
+        .submit-btn:active {
+            transform: translateY(1px);
+        }
+
+        /* Grid Layout */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+
+        @media (max-width: 600px) {
+            .grid-2 {
+                grid-template-columns: 1fr;
+                gap: 0;
+            }
+
+            .container {
+                padding: 30px 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Animated Background -->
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+
+    <main class="container">
+        <header>
+            <h1>DeepJobSearch</h1>
+            <p class="subtitle">Supercharge your job hunt with advanced filters</p>
+        </header>
+
+        <div class="form-group">
+            <label for="jobTitle">Job Title Target</label>
+            <input type="text" id="jobTitle" placeholder="e.g. Senior Machine Learning Engineer">
+        </div>
+
+        <div class="form-group dropdown" id="portalDropdownGroup">
+            <label>Job Portals <span style="color: var(--danger)">*</span></label>
+            <button type="button" class="dropdown-btn" onclick="toggleDropdown('portalDropdownGroup', event)">
+                <span class="btn-text">Select Portals...</span>
+            </button>
+            <div class="dropdown-content">
+                <!-- Special Filters -->
+                <label class="checkbox-label"
+                    style="background: rgba(255,255,255,0.02); font-weight: 500; font-size: 0.85rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; padding-top: 15px; cursor: default;">General</label>
+                <label class="checkbox-label"><input type="checkbox" value="(inurl:careers OR inurl:jobs)"
+                        data-label="Career Pages"> Career Pages (Any Site)</label>
+
+                <!-- Job Boards -->
+                <label class="checkbox-label"
+                    style="background: rgba(255,255,255,0.02); font-weight: 500; font-size: 0.85rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; padding-top: 15px; cursor: default;">Job
+                    Boards</label>
+                <label class="checkbox-label"><input type="checkbox" value="site:www.bayt.com" data-label="LinkedIn">
+                    Bayt</label>
+                <label class="checkbox-label"><input type="checkbox" value="site:jobs.workable.com" data-label="LinkedIn">
+                    workable</label>
+                <label class="checkbox-label"><input type="checkbox" value="site:linkedin.com" data-label="LinkedIn">
+                    LinkedIn</label>
+                <label class="checkbox-label"><input type="checkbox" value="site:indeed.com" data-label="Indeed">
+                    Indeed</label>
+                <label class="checkbox-label"><input type="checkbox" value="site:glassdoor.com" data-label="Glassdoor">
+                    Glassdoor</label>
+                <label class="checkbox-label"><input type="checkbox" value="site:weworkremotely.com"
+                        data-label="We Work Remotely"> We Work Remotely</label>
+                <label class="checkbox-label"><input type="checkbox" value="site:remoteok.com" data-label="Remote OK">
+                    Remote OK</label>
+                <label class="checkbox-label"><input type="checkbox" value="site:remotive.com" data-label="Remotive">
+                    Remotive</label>
+                <label class="checkbox-label"><input type="checkbox" value="site:angel.co OR site:wellfound.com"
+                        data-label="Wellfound / AngelList"> Wellfound</label>
+                <label class="checkbox-label"><input type="checkbox" value="site:lever.co" data-label="Lever">
+                    Lever</label>
+                <label class="checkbox-label"><input type="checkbox" value="site:greenhouse.io" data-label="Greenhouse">
+                    Greenhouse</label>
+                <label class="checkbox-label"><input type="checkbox" value="site:ashbyhq.com" data-label="Ashby">
+                    Ashby</label>
+                <label class="checkbox-label"><input type="checkbox" value="site:rozee.pk" data-label="Rozee.pk">
+                    Rozee.pk</label>
+                <label class="checkbox-label"><input type="checkbox" value="site:bayt.com" data-label="Bayt.com">
+                    Bayt.com</label>
+                <label class="checkbox-label"><input type="checkbox" value="site:stepstone.de"
+                        data-label="StepStone.de"> StepStone.de</label>
+            </div>
+            <div class="tags-container" id="portalTags"></div>
+        </div>
+
+        <div class="form-group dropdown" id="locationDropdownGroup">
+            <label>Location Targeting</label>
+            <button type="button" class="dropdown-btn" onclick="toggleDropdown('locationDropdownGroup', event)">
+                <span class="btn-text">Select Locations...</span>
+            </button>
+            <div class="dropdown-content">
+                <!-- Europe -->
+                <label class="checkbox-label"
+                    style="background: rgba(255,255,255,0.02); font-weight: 500; font-size: 0.85rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; padding-top: 15px; cursor: default;">Europe</label>
+                <label class="checkbox-label"><input type="checkbox" value="Europe OR EU OR European Union"
+                        data-label="Europe / EU"> Europe / EU</label>
+                <label class="checkbox-label"><input type="checkbox" value="Germany OR DE" data-label="Germany">
+                    Germany</label>
+                <label class="checkbox-label"><input type="checkbox" value="UK OR United Kingdom OR London"
+                        data-label="United Kingdom"> United Kingdom</label>
+                <label class="checkbox-label"><input type="checkbox" value="France OR FR" data-label="France">
+                    France</label>
+                <label class="checkbox-label"><input type="checkbox" value="Netherlands OR NL OR Amsterdam"
+                        data-label="Netherlands"> Netherlands</label>
+                <label class="checkbox-label"><input type="checkbox" value="Spain OR ES" data-label="Spain">
+                    Spain</label>
+                <label class="checkbox-label"><input type="checkbox" value="Italy OR IT" data-label="Italy">
+                    Italy</label>
+                <label class="checkbox-label"><input type="checkbox" value="Sweden OR SE" data-label="Sweden">
+                    Sweden</label>
+                <label class="checkbox-label"><input type="checkbox" value="Poland OR PL" data-label="Poland">
+                    Poland</label>
+
+                <!-- Americas -->
+                <label class="checkbox-label"
+                    style="background: rgba(255,255,255,0.02); font-weight: 500; font-size: 0.85rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; padding-top: 15px; cursor: default;">Americas</label>
+                <label class="checkbox-label"><input type="checkbox" value="USA OR United States"
+                        data-label="United States"> United States</label>
+                <label class="checkbox-label"><input type="checkbox" value="Canada OR CA" data-label="Canada">
+                    Canada</label>
+
+                <!-- Asia Pacific -->
+                <label class="checkbox-label"
+                    style="background: rgba(255,255,255,0.02); font-weight: 500; font-size: 0.85rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; padding-top: 15px; cursor: default;">Asia
+                    Pacific</label>
+                <label class="checkbox-label"><input type="checkbox" value="Australia OR AU" data-label="Australia">
+                    Australia</label>
+                <label class="checkbox-label"><input type="checkbox" value="New Zealand OR NZ" data-label="New Zealand">
+                    New Zealand</label>
+                <label class="checkbox-label"><input type="checkbox" value="Japan OR JP OR Tokyo" data-label="Japan">
+                    Japan</label>
+                <label class="checkbox-label"><input type="checkbox" value="South Korea OR KR OR Seoul"
+                        data-label="South Korea"> South Korea</label>
+                <label class="checkbox-label"><input type="checkbox" value="Singapore OR SG" data-label="Singapore">
+                    Singapore</label>
+                <label class="checkbox-label"><input type="checkbox" value="India OR IN" data-label="India">
+                    India</label>
+
+                <!-- Middle East / UAE -->
+                <label class="checkbox-label"
+                    style="background: rgba(255,255,255,0.02); font-weight: 500; font-size: 0.85rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; padding-top: 15px; cursor: default;">Middle
+                    East / UAE</label>
+                <label class="checkbox-label"><input type="checkbox" value="UAE OR United Arab Emirates"
+                        data-label="UAE"> UAE (Country)</label>
+                <label class="checkbox-label"><input type="checkbox" value="Dubai" data-label="Dubai"> Dubai</label>
+                <label class="checkbox-label"><input type="checkbox" value="Abu Dhabi" data-label="Abu Dhabi"> Abu
+                    Dhabi</label>
+                <label class="checkbox-label"><input type="checkbox" value="Sharjah" data-label="Sharjah">
+                    Sharjah</label>
+
+                <!-- Pakistan -->
+                <label class="checkbox-label"
+                    style="background: rgba(255,255,255,0.02); font-weight: 500; font-size: 0.85rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; padding-top: 15px; cursor: default;">Pakistan</label>
+                <label class="checkbox-label"><input type="checkbox" value="Pakistan" data-label="Pakistan"> Pakistan
+                    (Country)</label>
+                <label class="checkbox-label"><input type="checkbox" value="Karachi OR KHI" data-label="Karachi">
+                    Karachi</label>
+                <label class="checkbox-label"><input type="checkbox" value="Lahore OR LHE" data-label="Lahore">
+                    Lahore</label>
+                <label class="checkbox-label"><input type="checkbox" value="Islamabad OR ISB" data-label="Islamabad">
+                    Islamabad</label>
+                <label class="checkbox-label"><input type="checkbox" value="Rawalpindi OR RWP" data-label="Rawalpindi">
+                    Rawalpindi</label>
+            </div>
+            <div class="tags-container" id="locationTags"></div>
+        </div>
+
+        <div class="grid-2">
+            <div class="form-group dropdown" id="levelDropdownGroup">
+                <label>Seniority / Level</label>
+                <button type="button" class="dropdown-btn" onclick="toggleDropdown('levelDropdownGroup', event)">
+                    <span class="btn-text">Select Levels...</span>
+                </button>
+                <div class="dropdown-content">
+                    <label class="checkbox-label"><input type="checkbox" value="Intern OR Internship"> Intern</label>
+                    <label class="checkbox-label"><input type="checkbox" value="Associate"> Associate</label>
+                    <label class="checkbox-label"><input type="checkbox" value="Junior"> Junior</label>
+                    <label class="checkbox-label"><input type="checkbox" value="Mid-Level OR Mid Level">
+                        Mid-Level</label>
+                    <label class="checkbox-label"><input type="checkbox" value="Senior"> Senior</label>
+                    <label class="checkbox-label"><input type="checkbox" value="Staff OR Principal">
+                        Staff/Principal</label>
+                </div>
+                <div class="tags-container" id="levelTags"></div>
+            </div>
+
+            <div class="form-group dropdown" id="typeDropdownGroup">
+                <label>Employment Type</label>
+                <button type="button" class="dropdown-btn" onclick="toggleDropdown('typeDropdownGroup', event)">
+                    <span class="btn-text">Select Types...</span>
+                </button>
+                <div class="dropdown-content">
+                    <label class="checkbox-label"><input type="checkbox" value="Full-time"> Full-time</label>
+                    <label class="checkbox-label"><input type="checkbox" value="Part-time"> Part-time</label>
+                    <label class="checkbox-label"><input type="checkbox" value="Contract"> Contract</label>
+                    <label class="checkbox-label"><input type="checkbox" value="Freelance"> Freelance</label>
+                </div>
+                <div class="tags-container" id="typeTags"></div>
+            </div>
+        </div>
+
+        <div class="grid-2">
+            <div class="form-group dropdown" id="modeDropdownGroup">
+                <label>Work Arrangement</label>
+                <button type="button" class="dropdown-btn" onclick="toggleDropdown('modeDropdownGroup', event)">
+                    <span class="btn-text">Select Mode...</span>
+                </button>
+                <div class="dropdown-content">
+                    <label class="checkbox-label"><input type="checkbox" value="Remote"> Remote</label>
+                    <label class="checkbox-label"><input type="checkbox" value="Hybrid"> Hybrid</label>
+                    <label class="checkbox-label"><input type="checkbox" value="On-site OR Onsite"> On-site</label>
+                </div>
+                <div class="tags-container" id="modeTags"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="postedSelect">Time Posted</label>
+                <select id="postedSelect">
+                    <option value="">Anytime</option>
+                    <option value="qdr:h">Past Hour</option>
+                    <option value="qdr:d">Past 24 Hours</option>
+                    <option value="qdr:w">Past Week</option>
+                    <option value="qdr:m">Past Month</option>
+                </select>
+            </div>
+        </div>
+
+        <button class="submit-btn" onclick="searchJobs()">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            Execute Deep Search
+        </button>
+    </main>
+
+    <script>
+        // Close dropdowns when clicking outside
+        document.addEventListener('click', function (event) {
+            const dropdowns = document.querySelectorAll('.dropdown');
+            dropdowns.forEach(dropdown => {
+                // If the click is not within this dropdown, close it
+                if (!dropdown.contains(event.target)) {
+                    dropdown.classList.remove('dropdown-open');
+                }
+            });
+        });
+
+        function toggleDropdown(id, event) {
+            // Prevent event from bubbling up to document and immediately closing dropdown
+            if (event) event.stopPropagation();
+
+            const dropdown = document.getElementById(id);
+            const isOpen = dropdown.classList.contains('dropdown-open');
+
+            // Close all dropdowns first
+            document.querySelectorAll('.dropdown').forEach(d => {
+                d.classList.remove('dropdown-open');
+            });
+
+            // Toggle the clicked one
+            if (!isOpen) {
+                dropdown.classList.add('dropdown-open');
+            }
+        }
+
+        // Setup reactive tags for checkboxes
+        function setupCheckboxTags(groupId, tagsContainerId) {
+            const group = document.getElementById(groupId);
+            const checkboxes = group.querySelectorAll('input[type="checkbox"]');
+            const tagsContainer = document.getElementById(tagsContainerId);
+
+            checkboxes.forEach(cb => {
+                cb.addEventListener('change', (e) => {
+                    // Make location dropdown single-select
+                    if (groupId === 'locationDropdownGroup' && e.target.checked) {
+                        checkboxes.forEach(otherCb => {
+                            if (otherCb !== e.target) {
+                                otherCb.checked = false;
+                            }
+                        });
+                    }
+                    updateTags(checkboxes, tagsContainer);
+                });
+            });
+        }
+
+        function updateTags(checkboxes, container) {
+            container.innerHTML = '';
+            checkboxes.forEach(cb => {
+                if (cb.checked) {
+                    const label = cb.dataset.label || cb.parentElement.textContent.trim();
+                    const tag = document.createElement('div');
+                    tag.className = 'tag';
+                    tag.innerHTML = `
+                    ${label}
+                    <span class="tag-close" onclick="uncheckAndRemove('${cb.value}', event)">&times;</span>
+                `;
+                    container.appendChild(tag);
+                }
+            });
+        }
+
+        // Uncheck item from tag "x" click
+        window.uncheckAndRemove = function (value, event) {
+            if (event) {
+                event.stopPropagation();
+            }
+
+            // Find the checkbox with this value across the DOM
+            const checkbox = document.querySelector(`input[type="checkbox"][value="${value}"]`);
+            if (checkbox) {
+                checkbox.checked = false;
+                checkbox.dispatchEvent(new Event('change'));
+            }
+        };
+
+        // Initialize all dropdown tags
+        setupCheckboxTags('portalDropdownGroup', 'portalTags');
+        setupCheckboxTags('locationDropdownGroup', 'locationTags');
+        setupCheckboxTags('levelDropdownGroup', 'levelTags');
+        setupCheckboxTags('typeDropdownGroup', 'typeTags');
+        setupCheckboxTags('modeDropdownGroup', 'modeTags');
+
+        function searchJobs() {
+            const titleInput = document.getElementById('jobTitle');
+            const title = titleInput.value.trim();
+
+            if (!title) {
+                titleInput.style.border = '1px solid var(--danger)';
+                titleInput.classList.add('shake');
+                setTimeout(() => {
+                    titleInput.classList.remove('shake');
+                    titleInput.style.border = '';
+                }, 600);
+                titleInput.focus();
+                return;
+            }
+
+            function getSelectedValues(groupId) {
+                const group = document.getElementById(groupId);
+                return Array.from(group.querySelectorAll('input[type="checkbox"]:checked')).map(cb => cb.value);
+            }
+
+            const portals = getSelectedValues('portalDropdownGroup');
+            const locations = getSelectedValues('locationDropdownGroup');
+            const levels = getSelectedValues('levelDropdownGroup');
+            const types = getSelectedValues('typeDropdownGroup');
+            const modes = getSelectedValues('modeDropdownGroup');
+            const posted = document.getElementById('postedSelect').value;
+
+            if (portals.length === 0) {
+                const portalBtn = document.querySelector('#portalDropdownGroup .dropdown-btn');
+                portalBtn.style.border = '1px solid var(--danger)';
+                portalBtn.classList.add('shake');
+                setTimeout(() => {
+                    portalBtn.classList.remove('shake');
+                    portalBtn.style.border = '';
+                }, 600);
+
+                // Open the dropdown to prompt user
+                document.getElementById('portalDropdownGroup').classList.add('dropdown-open');
+                return;
+            }
+
+            // Build query parts
+            // Split title by words and prefix each with intitle:
+            const titleWords = title.split(/\s+/).filter(word => word.length > 0);
+            let queryParts = [];
+
+            if (titleWords.length > 0) {
+                // e.g., "AI Engineer" -> (intitle:"AI" AND intitle:"Engineer")
+                const titleQuery = '(' + titleWords.map(word => `intitle:"${word}"`).join(' AND ') + ')';
+                queryParts.push(titleQuery);
+            }
+
+            if (locations.length) {
+                // If it's a single location and we stripped its parentheses in the HTML value, 
+                // we don't necessarily want to wrap the whole thing in parentheses again if it hurts the search.
+                // However, since we define "USA OR United States", no harm wrapping it. Wait, the user wants: 
+                // "dont add location filters like "" and in (()) make them without quotation marks and single ()"
+                // Actually the user statement was "without quotation marks and single ()"
+                // So wrapping one location in () is exactly what's needed. But if it's 1 value, let's keep it simple.
+                queryParts.push('(' + locations.join(' OR ') + ')');
+            }
+            if (levels.length) queryParts.push('(' + levels.join(' OR ') + ')');
+            if (types.length) queryParts.push('(' + types.join(' OR ') + ')');
+            if (modes.length) queryParts.push('(' + modes.join(' OR ') + ')');
+
+            // Portals last
+            queryParts.push('(' + portals.join(' OR ') + ')');
+
+            const query = encodeURIComponent(queryParts.join(' '));
+            let url = `https://www.google.com/search?q=${query}`;
+            if (posted) url += `&tbs=${posted}`;
+
+            window.open(url, '_blank');
+        }
+
+        // Add CSS animation for error shake dynamically
+        const style = document.createElement('style');
+        style.innerHTML = `
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-5px); }
+            40% { transform: translateX(5px); }
+            60% { transform: translateX(-5px); }
+            80% { transform: translateX(5px); }
+        }
+        .shake {
+            animation: shake 0.4s ease-in-out;
+        }
+    `;
+        document.head.appendChild(style);
+    </script>
+
+</body>
+
+</html>
